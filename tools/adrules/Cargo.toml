@@ -1,0 +1,8 @@
+[package]
+name = "adrules"
+version = "0.1.0"
+edition = "2021"
+[workspace]
+[dependencies]
+adblock = { version = "0.14", default-features = false, features = ["content-blocking"] }
+serde_json = "1"

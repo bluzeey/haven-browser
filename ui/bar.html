@@ -1,0 +1,60 @@
+<!doctype html><meta charset=utf-8><style>
+:root{color-scheme:light dark;--bg:#e4e6ea;--on:#fff;--tx:#1d2026;--dim:#6b7079;--line:#0001;--accent:#256d5a}
+@media(prefers-color-scheme:dark){:root{--bg:#1c1e22;--on:#30333a;--tx:#eceef1;--dim:#989da7;--line:#fff1;--accent:#6cc5a9}}
+*{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden}
+body{font:13px -apple-system,sans-serif;background:var(--bg);color:var(--tx);user-select:none;-webkit-user-select:none;cursor:default;display:flex;flex-direction:column}
+#tabs{display:flex;height:40px;padding:6px 8px 0 82px;gap:2px;align-items:stretch}
+body.full #tabs{padding-left:8px}
+.tab{flex:0 1 210px;min-width:38px;display:flex;align-items:center;gap:7px;padding:0 8px 0 10px;border-radius:8px 8px 0 0;color:var(--dim);overflow:hidden}
+.tab:hover{background:var(--line)}.tab.on{background:var(--on);color:var(--tx)}
+.tab img{width:15px;height:15px;flex:none;border-radius:3px}.tab span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tab.load img{opacity:.35}
+button{all:unset;display:grid;place-items:center;width:28px;height:28px;border-radius:7px;color:var(--tx);flex:none}
+button:hover{background:var(--line)}button:focus-visible{outline:2px solid var(--accent)}button[disabled]{opacity:.3;pointer-events:none}
+.tab button{width:18px;height:18px;opacity:0;color:inherit}.tab:hover button,.tab.on button{opacity:.75}
+svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.tab svg{width:11px;height:11px}
+#row{flex:1;background:var(--on);display:flex;align-items:center;gap:4px;padding:0 10px;position:relative;border-bottom:1px solid var(--line)}
+input{all:unset;box-sizing:border-box;height:30px;border-radius:8px;background:var(--line);padding:0 12px;cursor:text;-webkit-user-select:text}
+#url{flex:1;margin:0 6px}input:focus{box-shadow:0 0 0 2px var(--accent)}
+#find{width:190px;display:none}body.finding #find{display:block}
+#msg{color:var(--dim);max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#prog{position:absolute;left:0;bottom:-1px;height:2px;background:var(--accent);width:0;transition:width .2s}
+#mark.yes svg{fill:var(--accent);stroke:var(--accent)}
+</style>
+<div id=tabs></div>
+<div id=row>
+<button id=back title="Back"><svg viewBox="0 0 16 16"><path d="M10 3 5 8l5 5"/></svg></button>
+<button id=fwd title="Forward"><svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg></button>
+<button id=reload title="Reload"><svg viewBox="0 0 16 16"><path d="M13 8a5 5 0 1 1-1.5-3.6M13 2v3h-3"/></svg></button>
+<input id=url placeholder="Search Google or type an address" spellcheck=false autocomplete=off aria-label="Address">
+<span id=msg></span><input id=find placeholder="Find on this page" aria-label="Find on this page">
+<button id=mark title="Bookmark"><svg viewBox="0 0 16 16"><path d="M4 2.5h8V14l-4-3-4 3z"/></svg></button>
+<div id=prog></div></div>
+<script>
+const $=i=>document.getElementById(i),send=(cmd,v='')=>webkit.messageHandlers.bar.postMessage(JSON.stringify({cmd,v:String(v)}));
+let S={tabs:[],hosts:[]},drew='',typing=false;
+const X='<svg viewBox="0 0 16 16"><path d="m3 3 10 10M13 3 3 13"/></svg>',P='<svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg>';
+const letter=t=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><rect width="16" height="16" rx="4" fill="#256d5a"/><text x="8" y="11.8" font-size="10" font-family="-apple-system" font-weight="700" fill="white" text-anchor="middle">${(t.match(/[a-z0-9]/i)||['H'])[0].toUpperCase()}</text></svg>`);
+function render(s){S=s;const key=JSON.stringify([s.tabs,s.cur]);
+ if(key!==drew){drew=key;const box=$('tabs');box.textContent='';
+  for(const t of s.tabs){const d=document.createElement('div');d.className='tab'+(t.id===s.cur?' on':'')+(t.loading?' load':'');d.title=t.title;
+   const i=new Image;i.onerror=()=>{i.onerror=null;i.src=letter(t.title)};i.src=t.host?`https://${t.host}/favicon.ico`:letter('H');
+   const n=document.createElement('span');n.textContent=t.title;const b=document.createElement('button');b.innerHTML=X;b.title='Close tab';b.onmousedown=e=>e.stopPropagation();b.onclick=e=>{e.stopPropagation();send('close',t.id)};
+   d.onmousedown=e=>{e.stopPropagation();e.button===1?send('close',t.id):send('select',t.id)};d.append(i,n,b);box.append(d)}
+  const p=document.createElement('button');p.innerHTML=P;p.title='New tab';p.style.alignSelf='center';p.onmousedown=e=>e.stopPropagation();p.onclick=()=>send('new');box.append(p)}
+ if(!typing&&$('url').value!==s.url)$('url').value=s.url;
+ $('back').disabled=!s.back;$('fwd').disabled=!s.fwd;$('msg').textContent=s.msg;$('mark').className=s.marked?'yes':'';
+ $('prog').style.width=s.progress<1?s.progress*100+'%':'0';document.body.classList.toggle('full',s.full)}
+function focusUrl(){$('url').focus();$('url').select()}
+function openFind(){document.body.classList.add('finding');$('find').focus();$('find').select()}
+for(const c of['back','fwd','reload','mark'])$(c).onclick=()=>send(c);
+$('url').onfocus=()=>setTimeout(()=>$('url').select());
+$('url').onkeydown=e=>{if(e.key==='Enter'){send('go',$('url').value);$('url').blur()}if(e.key==='Escape'){$('url').blur();$('url').value=S.url;send('page')}};
+$('url').addEventListener('input',()=>typing=true);$('url').onblur=()=>{typing=false};
+$('url').oninput=e=>{const u=$('url'),v=u.value.toLowerCase();if(!e.inputType?.startsWith('insert')||!v||/[\s/]/.test(v))return;const h=S.hosts.find(h=>h.startsWith(v));if(h&&h!==v){u.value=h;u.setSelectionRange(v.length,h.length)}};
+$('find').onkeydown=e=>{if(e.key==='Enter')send(e.shiftKey?'findup':'find',$('find').value);if(e.key==='Escape'){document.body.classList.remove('finding');send('page')}};
+$('tabs').onmousedown=e=>{if(e.button===0)send(e.detail===2?'zoom':'drag')};
+document.oncontextmenu=e=>e.preventDefault();document.ondragover=document.ondrop=e=>e.preventDefault();
+window.onblur=()=>{typing=false;$('url').value=S.url||''};
+send('ready')
+</script>
