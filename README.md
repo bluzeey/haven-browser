@@ -47,6 +47,20 @@ It is written in Rust on the WebKit engine that comes with macOS, so the app is 
 
 Haven has no server, no account and no analytics. Bookmarks, open tabs and recent site names stay on your Mac in `~/Library/Application Support/Haven`. A small log there notes crashes, pages that failed and why something was blocked, never which address was blocked. The tab bar and start page load site icons from the sites themselves, and Apple's built in warning for fraudulent sites is on.
 
+## Haven inside Ardia
+
+The folder `ardia/` puts the same filter into a copy of [Ardia](https://github.com/ardia-browser/ardia), a Chromium browser with extensions and profiles. It is an independent change, not made or endorsed by the Ardia team.
+
+```sh
+ardia/make.py /path/to/official/Ardia.app "/Applications/Ardia Haven.app"
+```
+
+- The filter runs beside Ardia's ad blocker, so turning the ad blocker off or trusting a site doesn't affect it.
+- A second check sits in the app itself. If the extension is switched off, pages are still replaced.
+- Tabs that use the Safari engine and private windows are covered too.
+- The script only accepts an Ardia signed by its makers. It was tested with version 0.2.53 on an Apple silicon Mac. You need Rust with the `wasm32-unknown-unknown` target.
+- Ardia's own updates are off in the copy, because they would remove the filter. Run the script again for each new version.
+
 ## Build it
 
 You need macOS 14 or later, [Rust](https://rustup.rs) and Xcode's command line tools. It has only been tested on macOS 26 with Apple silicon.

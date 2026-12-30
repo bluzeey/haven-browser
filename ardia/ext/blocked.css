@@ -1,0 +1,4 @@
+:root{color-scheme:light dark;--bg:#f6f7f8;--tx:#1d2026;--dim:#5f6570}
+@media(prefers-color-scheme:dark){:root{--bg:#17191c;--tx:#eceef1;--dim:#9ba0aa}}
+body{margin:0;min-height:100vh;display:grid;place-content:center;justify-items:center;gap:16px;padding:32px;box-sizing:border-box;background:var(--bg);color:var(--tx);font:16px/1.5 -apple-system,sans-serif}
+h1{margin:0;font-size:30px;font-weight:650;letter-spacing:-.02em}p{margin:0;color:var(--dim);max-width:46ch;text-align:center}

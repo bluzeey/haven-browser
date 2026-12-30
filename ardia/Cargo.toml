@@ -1,0 +1,29 @@
+[package]
+name = "haven-ardia"
+version = "0.1.0"
+edition = "2021"
+description = "Haven's work safe filter, for a copy of the Ardia browser"
+license = "GPL-3.0-only"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+url = "2"
+percent-encoding = "2"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+objc2-foundation = "0.3"
+objc2-web-kit = "0.3"
+objc2-core-foundation = "0.3"
+block2 = "0.6"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+strip = true
+debug = false
+
+[workspace]
